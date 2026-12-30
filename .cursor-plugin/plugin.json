@@ -1,0 +1,20 @@
+{
+  "name": "mosaic",
+  "version": "1.0.0",
+  "description": "Official Mosaic agent skills and hosted MCP server for Mosaic CI Runners and Mosaic Sandbox.",
+  "author": {
+    "name": "Mosaic",
+    "url": "https://www.mosaicos.com/"
+  },
+  "keywords": [
+    "mosaic",
+    "ci",
+    "github-actions",
+    "runners",
+    "sandbox",
+    "microvm",
+    "firecracker",
+    "mcp",
+    "agents"
+  ]
+}

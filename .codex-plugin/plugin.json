@@ -1,0 +1,42 @@
+{
+  "name": "mosaic",
+  "version": "1.0.0",
+  "description": "Official Mosaic agent skills and hosted MCP server for Mosaic CI Runners and Mosaic Sandbox.",
+  "author": {
+    "name": "Mosaic",
+    "url": "https://www.mosaicos.com/"
+  },
+  "homepage": "https://docs.mosaicos.com/",
+  "repository": "https://github.com/mosaicos-repos/skills",
+  "license": "MIT",
+  "keywords": [
+    "mosaic",
+    "ci",
+    "github-actions",
+    "runners",
+    "sandbox",
+    "microvm",
+    "firecracker",
+    "mcp",
+    "agents"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Mosaic",
+    "shortDescription": "Mosaic CI Runners, Sandbox, and MCP",
+    "longDescription": "Migrate and speed up GitHub Actions with Mosaic CI Runners, run isolated Firecracker microVM sandboxes, analyze CI timings and Test Insights, and connect to the hosted Mosaic MCP server.",
+    "developerName": "Mosaic",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive",
+      "Write"
+    ],
+    "websiteURL": "https://docs.mosaicos.com/",
+    "defaultPrompt": [
+      "Migrate this repository's GitHub Actions workflows to Mosaic CI Runners",
+      "Find the slowest CI jobs and steps in this repo and optimize them",
+      "Run this task inside an isolated Mosaic Sandbox microVM"
+    ]
+  }
+}
