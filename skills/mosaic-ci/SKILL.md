@@ -39,7 +39,7 @@ npx -p @mosaic-sandbox/sdk mosaic-sandbox runner migrate --yes --json
 
 Useful flags:
 
-- `--size small|medium|large|xlarge|2xlarge`: default runner shape (`mosaic-medium`, 4 vCPU / 16 GiB RAM).
+- `--size auto|small|medium|large|xlarge|2xlarge`: default runner mode (`mosaic-auto`, which cold-starts on `mosaic-medium` 4 vCPU / 16 GiB RAM and automatically selects from the 5 standard SKUs per job). Pass an explicit size (`small`, `medium`, `large`, `xlarge`, `2xlarge`) to pin a fixed SKU.
 - `--pr-mode auto|gateway|local|none`: `auto` opens the PR via Mosaic's gateway when the GitHub App has `migration_pr` permissions, falling back to a local `mosaic/` branch and `gh pr create --draft`.
 - `--branch mosaic/<name>`: override the default `mosaic/runner-migrate-<plan_id>` branch.
 - `--login --no-browser --no-wait`: return a device-code verification URL and user code immediately (exit code `3`) instead of opening a browser or blocking.
@@ -56,7 +56,7 @@ Exit codes (`mosaic.runner.migration.cli/v1`):
 
 What the planner rewrites automatically (preserving comments, YAML anchors, and fork safety):
 
-- GitHub-hosted Linux labels (`ubuntu-latest`, `ubuntu-22.04`, `ubuntu-24.04`, `ubuntu-26.04`) to size-matched Mosaic labels (`mosaic-small`, `mosaic-medium`, `mosaic-large`, `mosaic-xlarge`, `mosaic-cpu-32-memory-128gb`).
+- GitHub-hosted Linux labels (`ubuntu-latest`, `ubuntu-22.04`, `ubuntu-24.04`, `ubuntu-26.04`) to `mosaic-auto` (default) or a pinned standard Mosaic SKU (`mosaic-small`, `mosaic-medium`, `mosaic-large`, `mosaic-xlarge`, `mosaic-2xlarge`) with matching Ubuntu suffixes.
 - macOS, Windows, `pull_request_target`, existing self-hosted groups, and dynamic `${{ ... }}` `runs-on` expressions stay untouched.
 
 Roll back local edits or a local `mosaic/` branch cleanly:
@@ -76,12 +76,13 @@ Caching is on by default (opt out with `mosaic-cache-bypass` or `mosaic-no-cache
 - **Docker layers and mirrors**: standard `docker build`, `docker buildx build`, and `docker/build-push-action@v6` reuse cached layers on `/var/lib/docker` when using `driver: docker` (do not use `driver: docker-container`), alongside pull-through Docker/OCI and `apt` mirrors.
 - **Custom sticky disks**: use `mar-sticky-disk mount --path '<path>' --key '<key>' --github-output "$GITHUB_OUTPUT"` for custom paths with fork-PR isolation.
 
-Inspect live jobs, run waterfalls, cross-run p50/p90/p95 timings, and cache usage:
+Inspect live jobs, run waterfalls, cross-run p50/p90/p95 timings, CPU/RAM right-sizing recommendations (Mode 1 for pinned SKUs or auditing `mosaic-auto`), and cache usage:
 
 ```sh
 mos runner jobs --repo owner/repo
 mos runner runs <run_id>
 mos runner timings --repo owner/repo --days 14
+mos runner rightsizing --repo owner/repo --days 14
 mos runner caches
 ```
 
@@ -162,7 +163,7 @@ mos ci-agent runs --repo owner/repo
 
 ## Hosted CI Runner MCP
 
-Connect coding agents to the CI-scoped Streamable HTTP MCP endpoint at `https://mcp.mosaicos.com?product=ci-runner` (exposes the 27 CI Runner tools instead of the full Mosaic catalog). It supports browser OAuth 2.1 (RFC 9728/8414 discovery, dynamic client registration, PKCE S256) as well as static `MOSAIC_API_TOKEN` Bearer auth:
+Connect coding agents to the CI-scoped Streamable HTTP MCP endpoint at `https://mcp.mosaicos.com?product=ci-runner` (exposes only the CI Runner tools instead of the full Mosaic catalog, including `getRunnerAnalyticsTimings` and `getRunnerAnalyticsRightsizing`). It supports browser OAuth 2.1 (RFC 9728/8414 discovery, dynamic client registration, PKCE S256) as well as static `MOSAIC_API_TOKEN` Bearer auth:
 
 Claude Code (OAuth 2.1):
 
@@ -194,5 +195,5 @@ Cursor (`~/.cursor/mcp.json` or `.cursor/mcp.json`):
 
 - Never auto-merge migration PRs; open them as drafts on a `mosaic/` branch for human review.
 - Never print, commit, or inline `MOSAIC_API_TOKEN` or provider secrets in workflow files or prompts.
-- Do not combine `self-hosted`, `linux`, or `x64` with Mosaic hosted labels (`mosaic-small`, `mosaic-medium`, `mosaic-large`, `mosaic-xlarge`).
+- Do not combine `self-hosted`, `linux`, or `x64` with Mosaic hosted labels (`mosaic-auto`, `mosaic-small`, `mosaic-medium`, `mosaic-large`, `mosaic-xlarge`, `mosaic-2xlarge`).
 - Parse `--json` or `--ndjson` output and exit codes instead of scraping human text.
