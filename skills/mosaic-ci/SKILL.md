@@ -1,11 +1,11 @@
 ---
 name: mosaic-ci
-description: Use Mosaic CI Runners to migrate GitHub Actions workflows to Firecracker microVMs, inspect runs, caches, and p50/p90 timings, run local workflow dry-runs, shard tests with failure-first ordering, enforce outbound CI Firewall allowlists, upload keyless OIDC JUnit/coverage reports to Test Insights, enable CI Auto-Fix, and connect coding agents over hosted OAuth 2.1 MCP. Use when speeding up GitHub Actions CI, migrating from GitHub-hosted runners, debugging failed CI jobs, or configuring CI security, caching, test reports, or automated flake/failure recovery.
+description: Use Mosaic CI Runners to run GitHub Actions, GitLab CI, and Buildkite jobs on Firecracker microVMs, migrate workflows, inspect runs, caches, and p50/p90 timings, run local workflow dry-runs, shard tests with failure-first ordering, enforce outbound CI Firewall allowlists, upload keyless OIDC JUnit/coverage reports to Test Insights, enable CI Auto-Fix, and connect coding agents over hosted OAuth 2.1 MCP. Use when speeding up GitHub Actions, GitLab CI, or Buildkite CI, migrating from GitHub-hosted or Blacksmith runners, debugging failed CI jobs, or configuring CI security, caching, test reports, or automated flake/failure recovery.
 ---
 
 # Mosaic CI Runners
 
-Mosaic runs GitHub Actions Linux jobs inside ephemeral Firecracker microVMs with prebaked runtimes, automatic NVMe build caching, outbound CI Firewall controls, always-included Test Insights, and CI Auto-Fix.
+Mosaic runs GitHub Actions, GitLab CI (gitlab.com and self-hosted), and Buildkite Linux jobs inside ephemeral Firecracker microVMs with prebaked runtimes, automatic NVMe build caching, `mosaic-auto` automatic sizing, outbound CI Firewall controls, always-included Test Insights, and CI Auto-Fix.
 
 Full docs: <https://docs.mosaicos.com/ci-runners> and <https://docs.mosaicos.com/llms.txt>. Check any flag with `mos <command> --help` rather than guessing.
 
@@ -64,6 +64,46 @@ Roll back local edits or a local `mosaic/` branch cleanly:
 ```sh
 mos runner migrate rollback --plan plan.json --expected-plan-id <sha256> --yes
 mos runner migrate rollback --plan plan.json --expected-plan-id <sha256> --yes --delete-branch
+```
+
+## Connect GitLab CI
+
+Register a GitLab group or project runner authentication token (`glrt-...`), configure the returned webhook URL and secret on **Job events**, and tag jobs with `mosaic-auto` (or any explicit `mosaic-*` size):
+
+```sh
+mos runner gitlab connect --name prod-gitlab --runner-token "$GITLAB_RUNNER_TOKEN" --url https://gitlab.com --group acme --allow-scope "acme/*"
+mos runner gitlab list
+mos runner gitlab remove <connection_id>
+```
+
+In `.gitlab-ci.yml`:
+
+```yaml
+test:
+  tags:
+    - mosaic-auto
+  script:
+    - npm ci && npm test
+```
+
+## Connect Buildkite
+
+Register a Buildkite organization or cluster agent token, configure the returned webhook URL and signing secret for `job.scheduled` and `job.finished`, and target `queue: "mosaic-auto"` (or any `mosaic-*` size):
+
+```sh
+mos runner buildkite connect --name prod-buildkite --agent-token "$BUILDKITE_AGENT_TOKEN" --org acme --allow-scope "acme/*"
+mos runner buildkite list
+mos runner buildkite remove <connection_id>
+```
+
+In `.buildkite/pipeline.yml`:
+
+```yaml
+steps:
+  - label: ":test_tube: Test"
+    command: "npm ci && npm test"
+    agents:
+      queue: "mosaic-auto"
 ```
 
 ## Automatic caching and inspection
